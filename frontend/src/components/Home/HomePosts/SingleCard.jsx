@@ -11,11 +11,12 @@ import moment from "moment";
 import { HiDotsVertical } from "react-icons/hi";
 import { useHandleDeletePost } from "@/components/Posts/PostControllers/useHandleDeletePost";
 import useAuthenticated from "@/Hooks/useAuthenticated";
+import SaveButton from "@/components/Saved/SaveButton";
 import useGlobalFetch from "@/Hooks/useGlobalPostFetch";
 const null_avatar = '/images/null_avatar.jpeg'
 
 const SingleCard = ({post, profile, index, refetch, setDataFetched}) => {
-    const {user} = useAuthenticated()
+    const {user, loading} = useAuthenticated()
     const{
         _id,
         title,
@@ -74,7 +75,7 @@ const SingleCard = ({post, profile, index, refetch, setDataFetched}) => {
             <>
                 <div className="absolute right-5 top-[44%]">
                     <div className="relative">
-                        <button onClick={() =>{setMenuDrawer(false)
+                        <button aria-label="Post actions" aria-expanded={menuDrawer} onClick={() =>{setMenuDrawer(false)
                             setMenuDrawer(!menuDrawer)}}>
                             <HiDotsVertical />
                         </button>
@@ -87,7 +88,9 @@ const SingleCard = ({post, profile, index, refetch, setDataFetched}) => {
                                     (author?.email === user?.email || profile?.email === user?.email) &&
                                     <button onClick={handleDeletePost} className="border-[1px] bg-white border-gray-400 rounded-md py-2 ">Delete</button>
                                 }
-                                <button className="border-[1px] bg-white border-gray-400 rounded-md py-2 ">Save</button>
+                                <SaveButton username={user?.username} loading={loading} post={post}
+                                    onChange={() => setMenuDrawer(false)}
+                                    className="flex items-center justify-center gap-1 border bg-white border-gray-400 rounded-md py-2" />
                                 </>
                             </div>
                         }

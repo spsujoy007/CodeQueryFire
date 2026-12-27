@@ -199,17 +199,18 @@ const SinglePostDetails = asyncHandler ( async (req, res) => {
                 author: {
                   password: 0,
                   refresh_token: 0,
-                  __v: 0,
                   posts: 0,
-                  blogs: 0
+                  blogs: 0,
+                  __v: 0,
+                  social_links: 0
                 }
               }
             },
-            {
-                $sort: {
-                  createdAt: -1
-                }
-            }
+            // {
+            //     $sort: {
+            //       createdAt: -1
+            //     }
+            // }
     ])
 
 

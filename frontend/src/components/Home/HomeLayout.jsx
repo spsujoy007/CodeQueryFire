@@ -24,8 +24,6 @@ const HomeLayout = ({children}) => {
     let showContent = paths.includes(pathname);
     // let pathname = '/'
 
-    const [openMenu, setOpenMenu] = useState(false)
-
     const [categoryName, setcategoryName] = useState(query_name || "")
 
     const DynamicTitles = [
@@ -88,10 +86,13 @@ const HomeLayout = ({children}) => {
             {
                 showContent ? 
                 <>
-                {/* <button className='' onClick={() => setOpenMenu(!openMenu)}>menu</button> */}
                     <ContainMargin box_width={'md'}>
+                        <nav aria-label="Post navigation" className="flex gap-4 px-4 py-2 md:hidden">
+                            <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}>Home</Link>
+                            <Link href="/saved" aria-current={pathname === '/saved' ? 'page' : undefined}>Saved</Link>
+                        </nav>
                         <div className="md:flex md:flex-row flex-col">
-                            <div className={`md:w-[15%] w-full p-1 h-[90vh] overflow-hidden scroll-pr-14 overflow-y-scroll top-20 duration-200 scrollbar-custom sticky md:ml-0 ${openMenu ? '-ml-0 bg-white ':'-ml-[500px]'}`}>
+                            <div className="hidden md:block md:w-[15%] p-1 h-[90vh] overflow-y-scroll top-20 scrollbar-custom sticky">
                                 <HomeProfile></HomeProfile>
                             </div>
                             {

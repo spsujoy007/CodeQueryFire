@@ -24,7 +24,9 @@ const ProfileComponent = () => {
     const path = usePathname()
     const {user, loading, refetch} = useAuthenticated()
 
-    useEffect(() => window.scrollTo(0, 0),[])
+    useEffect(() => {
+        window.scrollTo(0, 0)
+    }, [])
     
     const api = process.env.NEXT_PUBLIC_SERVER
     // const [posts, setPosts] = useState([])

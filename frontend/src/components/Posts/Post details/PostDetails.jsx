@@ -3,7 +3,8 @@ import ContainMargin from '@/components/shared/ContainMargin';
 import Image from 'next/image';
 import Link from 'next/link';
 import { BiLike } from "react-icons/bi";
-import { MdBookmarkBorder } from "react-icons/md";
+import SaveButton from "@/components/Saved/SaveButton";
+import useAuthenticated from "@/Hooks/useAuthenticated";
 import { FaBold, FaCode, FaItalic, FaList, FaListOl, FaStrikethrough, FaUnderline } from "react-icons/fa6";
 import moment from 'moment';
 import { BiShare } from "react-icons/bi";
@@ -25,6 +26,7 @@ import PostComment from '../Post Comment/PostComment';
 const null_avatar = "/images/null_avatar.jpeg"
 
 const PostDetails = ({searchParams}) => {
+    const {user, loading: authLoading} = useAuthenticated()
     useEffect(() => {
         window.scrollTo(0, 0)
     }, [])
@@ -251,12 +253,8 @@ const PostDetails = ({searchParams}) => {
                                         <BiShare /> <span className="text-sm font-semibold">0</span>
                                     </button>
 
-                                    <button 
-                                    title="bookmark" 
-                                    className="text-2xl flex justify-center items-center bg-gray-100 hover:bg-gray-200 duration-100 rounded-md py-1 text-gray-500 gap-2">
-                                        <MdBookmarkBorder /> 
-                                        <span className="text-sm">Save</span>
-                                    </button>
+                                    <SaveButton username={user?.username} loading={authLoading} post={post}
+                                        className="text-sm flex justify-center items-center bg-gray-100 hover:bg-gray-200 rounded-md py-1 text-gray-600 gap-2" />
                                 </div>
                                 </div>
 

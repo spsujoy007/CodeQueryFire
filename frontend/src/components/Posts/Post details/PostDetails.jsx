@@ -2,7 +2,7 @@
 import ContainMargin from '@/components/shared/ContainMargin';
 import Image from 'next/image';
 import Link from 'next/link';
-import { BiLike } from "react-icons/bi";
+import LikeButton from "../LikeButton";
 import SaveButton from "@/components/Saved/SaveButton";
 import useAuthenticated from "@/Hooks/useAuthenticated";
 import { FaBold, FaCode, FaItalic, FaList, FaListOl, FaStrikethrough, FaUnderline } from "react-icons/fa6";
@@ -48,18 +48,6 @@ const PostDetails = ({searchParams}) => {
             });
     }, [id]);
     
-    const likeNumberChecker = (num)=>{
-        if (num >= 1000000) {
-            return (num / 1000000).toFixed(1) + 'M';
-          }
-          else if (num >= 1000) {
-            return (num / 1000).toFixed(1) + 'k';
-          }
-          else {
-            return num.toString();
-          }
-    }
-
       const {
         _id,
         title,
@@ -234,11 +222,9 @@ const PostDetails = ({searchParams}) => {
                                 {/* 🔚 Shared Code End */}
 
                                 <div className="mt-4 grid md:grid-cols-3 border-[1px] border-gray-200 lg:grid-cols-3 grid-cols-3 gap-2 bg-white p-2 rounded-md">
-                                    <button 
-                                    title="likes" 
-                                    className="text-2xl flex justify-center items-center bg-gray-100 hover:bg-gray-200 duration-100 py-1 rounded-md text-gray-500 gap-2">
-                                        <BiLike /> <span className="text-sm font-semibold">0</span>
-                                    </button>
+                                    {authLoading || !_id ? <span /> : (
+                                        <LikeButton key={_id} postId={_id} signedIn={Boolean(user?.username)} />
+                                    )}
 
                                     {/* <button 
                                     title="views" 

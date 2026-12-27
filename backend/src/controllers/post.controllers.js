@@ -4,6 +4,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { Post } from "../models/post.models.js";
+import { PostLike } from "../models/post_likes.models.js";
 import removeImageById from "../utils/cloudinary.remove.js";
 
 
@@ -422,6 +423,7 @@ const HandleDeletePost = asyncHandler ( async ( req, res ) => {
 
     const data_deleted = await Post.findByIdAndDelete(post_id);
     if(data_deleted){
+        await PostLike.deleteMany({ post_id })
         data_deleted?.images?.map(({public_id}) => removeImageById(public_id))
     }
 

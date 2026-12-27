@@ -1,5 +1,4 @@
 import { User } from "../models/users.models.js";
-import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import jwt from 'jsonwebtoken'
@@ -12,8 +11,7 @@ export const verifyJWT = asyncHandler ( async ( req, res, next ) => {
             //when access_token expired then request through the refresh token.
             const refresh_token = req.cookies?.refresh_token || (req.headers['authorization'] ? req.headers['authorization'].replace('Bearer ', '') : '')
             if(!refresh_token){
-                res.status(401).json(new ApiResponse(401, {}, "unauthorized request or token was expired"))
-                throw new ApiError(401, "unauthorized request or token was expired")
+                return res.status(401).json(new ApiResponse(401, {}, "unauthorized request or token was expired"))
             }
             
             const decodedInfo = jwt.verify(refresh_token, process.env.REFRESH_TOKEN_SECRET);
@@ -21,7 +19,9 @@ export const verifyJWT = asyncHandler ( async ( req, res, next ) => {
                 console.log(decodedInfo, "Hited")
                 return res.status(401).json(new ApiResponse(401, {}, "unauthorized request or token was expired")) 
             }
-            const user = await User.findById(decodedInfo._id)
+            const user = await User.findById(decodedInfo._id).select("-password -refresh_token")
+            if (!user) return res.status(401).json(new ApiResponse(401, {}, "Invalid session"))
+            req.user = user
             const new_access_token = await user.generateAccessToken()
             
             const options = {
@@ -37,19 +37,18 @@ export const verifyJWT = asyncHandler ( async ( req, res, next ) => {
             .cookie('access_token', new_access_token, options)
             return next()
         }
-        if(!token) {
-            res.status(401).json("unauthorized request or token was expired")
-            throw new ApiError(401, "unauthorized request or token was expired")
-        };
         
         const decodedInfo = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET)
         
         const user = await User.findById(decodedInfo?._id).select("-password -refresh_token")
-        if( !user )  new ApiResponse( 401, "Invalid access token" )
+        if (!user) return res.status(401).json(new ApiResponse(401, {}, "Invalid access token"))
     
         req.user = user;
         next()
     } catch (error) {
-        new ApiResponse( 401, error?.message, "Invalid access token")
+        if (error instanceof jwt.JsonWebTokenError) {
+            return res.status(401).json(new ApiResponse(401, {}, "Invalid session"))
+        }
+        next(error)
     }
 })

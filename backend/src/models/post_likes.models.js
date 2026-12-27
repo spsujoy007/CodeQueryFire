@@ -15,4 +15,6 @@ const PostLikesSchema = new Schema({
     }
 }, { timestamps: true })
 
+PostLikesSchema.index({ post_id: 1, reaction: 1, liker_id: 1 }, { unique: true })
+
 export const PostLike = mongoose.model("PostLike", PostLikesSchema)

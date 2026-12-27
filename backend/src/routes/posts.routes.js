@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { postLikes } from "../controllers/postLikes.controllers.js";
 import { 
     EditPostController,
     HandleDeletePost,
@@ -21,6 +22,15 @@ router.route("/makepost").post(
 router.route("/viewposts").get( ViewHomePosts )
 router.route("/myposts").get( verifyJWT, MyPostsController )
 router.route("/post_details").get( SinglePostDetails )
+router.route("/:id/likes")
+    .get((req, res, next) => {
+        if (req.cookies?.access_token || req.cookies?.refresh_token || req.headers.authorization) {
+            return verifyJWT(req, res, next)
+        }
+        next()
+    }, postLikes)
+    .put(verifyJWT, postLikes)
+    .delete(verifyJWT, postLikes)
 router.route("/editpost").get( EditPostController )
 router.route("/delete").delete( verifyJWT, HandleDeletePost )
 

@@ -1,6 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react';
 import Tiptap from './Tiptap';
+import { addTopics, MAX_TOPICS } from './topics.mjs'
 import ContainMargin from '@/components/shared/ContainMargin';
 import { IoClose, IoCloseCircle } from "react-icons/io5";
 import { LuSend } from 'react-icons/lu';
@@ -116,35 +117,35 @@ const MakePost = () => {
     // -- Select Topic Method -- //
     const handleSelectTopic = (e) => {
         setTopicError(false)
-        if(e.key === 'Enter'){
-            e.preventDefault()
+        if (e.key !== 'Enter') return
+        e.preventDefault()
+        const input = e.currentTarget
+        if (!input.value.trim()) return
 
-            if(topics.length < 5) {
-                // validate same topic 
-                const isSameTopic = topics.find( selected_topic  => selected_topic.toLowerCase() === e.target.value.toLowerCase() )
-
-                if (isSameTopic) {
-                    setTopicError(true)
-                    setTopicErrorMsg("This topic has already been added. Please enter a different topic.")
-                }
-                else{
-                    if(e.target.value.trim() !== "") {
-                        const newTopic = e.target.value.trim()
-                        setTopics([...topics, newTopic])
-                        setTopicError(false)
-                        e.target.value = ""
-                    }
-                }
-            }
-            else{
-                setTopicError(true)
-                setTopicErrorMsg('You can add only 5 topics')
-            }
+        const next = addTopics(topics, input.value)
+        if (next.length === topics.length) {
+            setTopicError(true)
+            setTopicErrorMsg(topics.length >= MAX_TOPICS
+                ? `You can add only ${MAX_TOPICS} topics`
+                : "This topic has already been added. Please enter a different topic.")
+            return
         }
+        setTopics(next)
+        input.value = ""
+    }
+
+    const handlePasteTopics = (e) => {
+        e.preventDefault()
+        const text = e.clipboardData.getData('text/plain')
+        if (!text.trim()) return
+
+        setTopicError(false)
+        setTopics(current => addTopics(current, text, { paste: true }))
     }
 
     // -- Delete Topic Method -- //
     const handleDeselectTopic = (name) => {
+        setTopicError(false)
         const deselectedTopics = topics.filter( selected_topic  => selected_topic !== name )
         setTopics(deselectedTopics)
     }
@@ -284,7 +285,9 @@ const MakePost = () => {
                                 <label className='text-sm ml-1 text-primary' htmlFor="topics">Topics</label><br />
                                 <input 
                                 onKeyDown={handleSelectTopic}
-                                className={`bg-gray-100 px-2  w-full mt-1 rounded-lg py-2 outline-none text-md border-[1px] border-gray-200`} id='topics' name='topics' placeholder='type a topic and click enter' type="text" />
+                                onPaste={handlePasteTopics}
+                                className='bg-gray-100 px-2 w-full mt-1 rounded-lg py-2 outline-none text-md border-[1px] border-gray-200'
+                                id='topics' name='topics' placeholder="Type a topic and press Enter, or paste up to 5 space-separated tags" type="text" />
                                 {/* {
                                     topics.length < 5 ?
                                     <input 
@@ -301,7 +304,7 @@ const MakePost = () => {
                                 topics.map((name, id) => 
                                 <div key={id} className='px-2 py-1 bg-gray-100 flex items-center gap-1 rounded-md w-fit'>
                                     <span className='' >{name}</span>
-                                    <button onClick={() => handleDeselectTopic(name)}><IoClose /></button>
+                                    <button type="button" onClick={() => handleDeselectTopic(name)}><IoClose /></button>
                                 </div>
                             )}
                         </div>

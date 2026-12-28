@@ -167,6 +167,10 @@ const ViewHomePosts = asyncHandler ( async (req, res) => {
 
 const SinglePostDetails = asyncHandler ( async (req, res) => {
     const {id} = req.query
+    if (typeof id !== "string" || !mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json(new ApiResponse(400, {}, "Invalid post ID"))
+    }
+
     const post = await Post.aggregate(
         [
             {
@@ -215,10 +219,8 @@ const SinglePostDetails = asyncHandler ( async (req, res) => {
     ])
 
 
-    if(!post){
-        return res 
-        .status(500)
-        .json(new ApiResponse(500, {}, "No data founded"))
+    if (!post.length) {
+        return res.status(404).json(new ApiResponse(404, {}, "Post not found"))
     }
 
     res

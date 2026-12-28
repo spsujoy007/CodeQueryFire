@@ -1,5 +1,14 @@
 /* // tip tap style default for tailwind  */
 
+.tiptap-style-home {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.tiptap-style-home p:empty {
+    min-height: 1lh;
+}
+
 .tiptap-style-home > h1{
     font-size: 1.5em;
   }

@@ -1,6 +1,8 @@
 'use client'
 
 import { useEditor, EditorContent } from '@tiptap/react'
+import { DOMParser } from '@tiptap/pm/model'
+import { parsePastedText } from './parsePastedText.mjs'
 import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline'
 import Toolbar from './Toolbar'
@@ -26,6 +28,20 @@ const Tiptap = ({content, onChange}) => {
       CodeBlock
     ],
     editorProps: {
+      clipboardTextParser: parsePastedText,
+      clipboardParser: {
+        parseSlice(dom, options) {
+          const parser = DOMParser.fromSchema(options.context.doc.type.schema)
+          // Only preformatted HTML treats literal newlines as visible line breaks.
+          const preformatted = Array.from(dom.querySelectorAll('[style]')).some(
+            node => ['pre', 'pre-wrap', 'pre-line', 'break-spaces'].includes(node.style?.whiteSpace)
+          )
+          return parser.parseSlice(dom, {
+            ...options,
+            preserveWhitespace: preformatted ? 'full' : true,
+          })
+        },
+      },
       attributes: {
         class: 'bg-gray-100 p-2 outline-none min-h-[200px] max-h-[400px] overflow-y-scroll appearance-none tiptap-style',
       }
@@ -39,7 +55,7 @@ const Tiptap = ({content, onChange}) => {
     <div className='p-2'>
       <Toolbar editor={editor} content={content}></Toolbar>
     </div>
-    <EditorContent  style={{whiteSpace: 'pre-line'}} editor={editor} />
+    <EditorContent editor={editor} />
   </div>
 }
 

@@ -1,6 +1,7 @@
 "use client"
 import Image from "next/image";
 import Link from "next/link";
+import { postHref } from "@/components/Posts/postDetails.mjs";
 // import { AiOutlineEye } from "react-icons/ai";
 // import { BiDislike, BiLike } from "react-icons/bi";
 // import { LuExternalLink } from "react-icons/lu";
@@ -59,7 +60,7 @@ const SingleCard = ({post, profile, index, refetch, setDataFetched}) => {
             {/* navigate details page  */}
             <div>
                     <h3 className='text-md text-black '> 
-                        <Link className="hover:text-primary duration-100 hover:underline" href={`/post/${title?.split(/[\\/]+/).join(' ')}?id=${_id}`}>
+                        <Link className="hover:text-primary duration-100 hover:underline" href={postHref(title, _id)}>
                             {title}
                         </Link>
                     </h3>

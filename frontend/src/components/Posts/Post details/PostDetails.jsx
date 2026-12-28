@@ -12,7 +12,7 @@ import SyntaxHighlighter from 'react-syntax-highlighter/dist/esm/default-highlig
 import { docco } from 'react-syntax-highlighter/dist/esm/styles/hljs';
 import { IoClose, IoCopyOutline } from "react-icons/io5";
 import { useEffect, useState } from 'react';
-import axios, { all } from 'axios';
+import DOMPurify from 'dompurify';
 const imgPlaceholderView = "/images/placeholdeImageView.jpg"
 import LoadingPage from '@/app/loading';
 import { IoIosArrowDown } from 'react-icons/io';
@@ -25,33 +25,17 @@ import PostComment from '../Post Comment/PostComment';
 
 const null_avatar = "/images/null_avatar.jpeg"
 
-const PostDetails = ({searchParams}) => {
+const PostDetails = ({post}) => {
     const {user, loading: authLoading} = useAuthenticated()
+    const [safeDetails, setSafeDetails] = useState(null)
     useEffect(() => {
         window.scrollTo(0, 0)
-    }, [])
-
-    const { id } = searchParams
-    const [post, setPost] = useState({});
-    
-    const [loading, setLoading] = useState(true)
-    useEffect(() => {
-        // setLoading(true)
-        axios.get(`${process.env.NEXT_PUBLIC_SERVER}/post/post_details?id=${id}`)
-            .then(res => {
-                setPost(res?.data?.data?.post);
-                setLoading(false)
-            })
-            .catch(error => {
-                console.error("Error fetching post details:", error)
-                setLoading(false)
-            });
-    }, [id]);
+        setSafeDetails(DOMPurify.sanitize(post.details ?? ''))
+    }, [post.details])
     
       const {
         _id,
         title,
-        details,
         author,
         code,
         programming_language,
@@ -85,7 +69,7 @@ const PostDetails = ({searchParams}) => {
     return (
         <>
             {
-                loading ?
+                safeDetails === null ?
                 <div className='min-h-screen flex justify-center items-center'>
                     <LoadingPage></LoadingPage>
                 </div>
@@ -124,7 +108,7 @@ const PostDetails = ({searchParams}) => {
                                                 </div>
                                                 <div>
                                                     <h5 className="text-sm font-bold"> {author?.full_name}</h5>
-                                                    <p className="text-sm">{author?.bio.slice(0, 35)}...</p>
+                                                    <p className="text-sm">{author?.bio?.slice(0, 35)}...</p>
                                                     <div className="text-sm mt-2 flex gap-2">
                                                         <p>Followers: <span className="font-bold text-primary">0</span></p>
                                                         |
@@ -137,7 +121,7 @@ const PostDetails = ({searchParams}) => {
                                     </span>
                                 </section>
                                 
-                                    <div className='tiptap-style-home mt-2' dangerouslySetInnerHTML={{__html: details}}></div>
+                                    <div className='tiptap-style-home mt-2' dangerouslySetInnerHTML={{__html: safeDetails}}></div>
                                     {/* <p className='text-lg text-justify'><span className='text-primary font-bold'></span>{details}</p> */}
 
                                     {

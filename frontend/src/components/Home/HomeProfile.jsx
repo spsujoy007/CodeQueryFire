@@ -71,7 +71,11 @@ const HomeProfile = () => {
                                     <button className={`${pathname === '/' ? 'bg-primary':'bg-gray-400'} text-white w-full py-1 rounded-md`}>Home
                                     </button>
                                 </Link>
-                                
+                                <Link href={'/articles'}>
+                                    <button className={`${pathname === '/articles' ? 'bg-primary':'bg-gray-400'} text-white w-full py-1 rounded-md`}>Articles
+                                    </button>
+                                </Link>
+
                                 <Link href={'/saved'}>
                                     <button className={`${pathname === '/saved' ? 'bg-primary':'bg-gray-400'} text-white w-full py-1 rounded-md`}>Saved
                                     </button>

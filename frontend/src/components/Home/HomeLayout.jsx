@@ -19,7 +19,7 @@ const HomeLayout = ({children}) => {
     const searchParams = useSearchParams()
     const query_name = searchParams.get("category") || ""
     
-    const paths = ['/', '/saved', '/post']
+    const paths = ['/', '/saved', '/post', '/articles']
     let pathname = usePathname()
     let showContent = paths.includes(pathname);
     // let pathname = '/'
@@ -27,9 +27,9 @@ const HomeLayout = ({children}) => {
     const [categoryName, setcategoryName] = useState(query_name || "")
 
     const DynamicTitles = [
-        {title: {name: "", tag:"Recent posts", sort_date: 0}},
-        {title: {name: "interesting", tag:"Top posts"}},
-        {title: {name: "todays", tag:"Todays hot posts"}},
+        {title: {name: "", tag:"Recent questions", sort_date: 0}},
+        {title: {name: "interesting", tag:"Top solutions"}},
+        {title: {name: "todays", tag:"Todays udpates"}},
         {title: {name: "week", tag:"This week"}},
         {title: {name: "month", tag:"This month"}},
     ]
@@ -89,6 +89,7 @@ const HomeLayout = ({children}) => {
                     <ContainMargin box_width={'md'}>
                         <nav aria-label="Post navigation" className="flex gap-4 px-4 py-2 md:hidden">
                             <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}>Home</Link>
+                            <Link href="/articles" aria-current={pathname === '/articles' ? 'page' : undefined}>Articles</Link>
                             <Link href="/saved" aria-current={pathname === '/saved' ? 'page' : undefined}>Saved</Link>
                         </nav>
                         <div className="md:flex md:flex-row flex-col">

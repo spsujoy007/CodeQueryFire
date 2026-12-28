@@ -1,25 +1,28 @@
 import ProfileComponent from '@/components/Profile/ProfileComponent';
-export async function generateMetadata() {
-    // const res = await fetch(`process.env.NEXT_PUBLIC_SERVER}/api/v1/users/loggedin-profile`, {
-    //   method: 'get',
-    //   credentials: 'include',
-    // })
-    // const data = await res.json()
-    // console.log("DATA::::: ",data)
-  
-    // const res = axios({
-    //   method: 'get',
-    //   url: `${process.env.NEXT_PUBLIC_SERVER}/users/loggedin-profile`,
-    //   withCredentials: true,
-    // })
-    // const data = res.data
-    // console.log("DATA:", data)
-  
+export function generateMetadata({ params }) {
+    const username = decodeURIComponent(params.username)
+    const title = `${username} | CodeQueryFire`
+    const description = `View ${username}'s developer profile, posts, and coding activity on CodeQueryFire.`
+
     return {
-      title: "CODE QUERY FIRE",
-      details: ""
+        title,
+        description,
+        alternates: {
+            canonical: `/profile/${encodeURIComponent(username)}`,
+        },
+        openGraph: {
+            title,
+            description,
+            type: "profile",
+            url: `/profile/${encodeURIComponent(username)}`,
+        },
+        twitter: {
+            card: "summary",
+            title,
+            description,
+        },
     }
-  }
+}
 const page = () => {
     return (
         <div className="h-full w-full">

@@ -23,9 +23,11 @@ app.use(express.static("public"))
 // routes import 
 import userRouter from "./routes/users.routes.js";
 import postRouter from './routes/posts.routes.js'
+import { search } from './controllers/search.controllers.js'
 
 app.use("/api/v1/users", userRouter)
 app.use("/api/v1/post", postRouter)
+app.get("/api/v1/search", search)
 app.use("/", (req, res) => {
     res.send("Server is running")
 })

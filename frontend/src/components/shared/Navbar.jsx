@@ -1,16 +1,16 @@
 "use client"
 import Link from 'next/link';
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
+import SiteSearch from './SiteSearch';
 import ContainMargin from './ContainMargin';
 import { usePathname } from 'next/navigation';
-import useSiteName from '@/Hooks/useSiteName';
 import useAuthenticated from '@/Hooks/useAuthenticated';
 import Image from 'next/image';
 import axios from 'axios';
 const null_avatar = '/images/null_avatar.jpeg'
 
 const Navbar = () => {
-    const {isLoggedIn, user, loading, refetch} = useAuthenticated()
+    const {isLoggedIn, user, loading} = useAuthenticated()
     const [drawer, setDrawer] = useState(false)
 
     // console.log("is logged in: ", isLoggedIn)
@@ -43,9 +43,6 @@ const Navbar = () => {
         }
     ]
 
-    const name = useSiteName()
-    // const activeRoute = navmenu.includes(pathname)
-
     const handleLogoutUser = async () => {
         await axios({
             method: 'GET',
@@ -70,43 +67,25 @@ const Navbar = () => {
     return (
         <div  className='bg-[#ffffffbf] backdrop-blur-md fixed top-0 w-full border-b-[1px] z-30 border-gray-300'>
             <ContainMargin box_width={'md'}>
-            <div className='flex gap-20 items-center py-4'>
+            <div className='flex h-16 items-center gap-3 sm:gap-6 lg:gap-12'>
                 <div>
-                    <Link href={'/'}><h3 className='text-2xl font-bold select-none'><span className='text-primary'>Code</span>QueryFire</h3></Link>
+                    <Link href={'/'}><h3 className='text-base sm:text-2xl font-bold select-none'><span className='text-primary'>Code</span>QueryFire</h3></Link>
                 </div>
-                <div className='flex gap-5 items-center w-full justify-between'>
-                    <ul className='flex items-center justify-center gap-6'>
-                    {
-                                    isLoggedIn ?
-                                    <>
-                                        {
-                                            loggedInMenuItems.map(navitem => 
-                                                <li key={navitem.url} className={`${navitem.url === pathname ? 'text-active': 'text-black'}`}>
-                                                    <Link href={navitem.url}>{navitem.title}</Link>
-                                                </li>
-                                            )
-                                        }
-                                    </>
-                                    :
-                                    <>
-                                        {
-                                            navmenu.map(navitem => 
-                                                <li key={navitem.url} className={`${navitem.url === pathname ? 'text-active': 'text-black'}`}>
-                                                    <Link href={navitem.url}>{navitem.title}</Link>
-                                                </li>
-                                            )
-                                        }
-                                    </>
-                                    
-                                }
+                <div className='flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-5'>
+                    <ul className='flex items-center gap-2 text-xs sm:gap-5 sm:text-sm md:mr-auto'>
+                        {(isLoggedIn ? loggedInMenuItems : navmenu).map(item => (
+                            <li key={item.url} className={item.url === '/' ? 'hidden sm:block' : ''}>
+                                <Link href={item.url} className={pathname === item.url ? 'text-active' : 'hover:text-primary'}>{item.title}</Link>
+                            </li>
+                        ))}
                     </ul>
 
-                    <div className='w-[40%] flex items-center gap-5'>
-                        <input className='text-sm w-full py-2 px-2 border-[1px] border-gray-200 rounded-md outline-none' placeholder='search what you want...' type="text" />
+                    <div className='flex items-center gap-2 md:min-w-0 md:w-full md:max-w-xl md:gap-5'>
+                        <SiteSearch key={pathname} />
 
                         {
                             isLoggedIn &&
-                            <div onMouseOver={() => setDrawer(true)}  className='relative'>
+                            <div onMouseOver={() => setDrawer(true)} className='relative shrink-0'>
                                 <div className='flex items-center gap-2 cursor-pointer'>
                                     {/* <p>{user && user.first_name}</p> */}
                                     <div className='w-[35px] h-[35px]'>

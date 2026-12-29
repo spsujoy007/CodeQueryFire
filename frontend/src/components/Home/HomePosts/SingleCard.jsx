@@ -47,11 +47,9 @@ const SingleCard = ({post, profile, index, refetch, setDataFetched}) => {
 
     const handleDeletePost = async() => {
         const res = await deletePost(_id)
-        useGlobalFetch.getState().refetchDatas?.()
-        if(res){
-            setDataFetched(false)
-            // refetch()
-        }
+        if (profile) refetch()
+        else useGlobalFetch.getState().refetchDatas?.()
+        if (res) setDataFetched?.(false)
     }
 
     // console.log(author.email, profile, user.email);
@@ -86,7 +84,7 @@ const SingleCard = ({post, profile, index, refetch, setDataFetched}) => {
                             <div className="w-[160px] flex flex-col bg-gray-100 p-2 z-[1000] absolute -left-[160px] -top-[50px] rounded-lg space-y-1 border-[1px] border-gray-200">
                                 <>
                                 {
-                                    (author?.email === user?.email || profile?.email === user?.email) &&
+                                    user?.email && (author?.email === user.email || profile?.email === user.email) &&
                                     <button onClick={handleDeletePost} className="border-[1px] bg-white border-gray-400 rounded-md py-2 ">Delete</button>
                                 }
                                 <SaveButton username={user?.username} loading={loading} post={post}
@@ -141,12 +139,12 @@ const SingleCard = ({post, profile, index, refetch, setDataFetched}) => {
                     <section className="flex items-start gap-2">
                         <div>
                             <div className="w-[35px] h-[35px] rounded-full">
-                                <Image alt="avatar" src={author?.avatar || profile?.avatar ?  `${author?.avatar ? `${author?.avatar?.url}` : `${profile?.avatar?.url}`}` : null_avatar} width={35} height={35} className="rounded-full bg-gray-200 w-full h-full object-cover"></Image>
+                                <Image alt="avatar" src={author?.avatar?.url || profile?.avatar?.url || null_avatar} width={35} height={35} className="rounded-full bg-gray-200 w-full h-full object-cover"></Image>
                             </div>
                         </div>
                         <div>
                             <h5 className="text-sm font-bold"> {author? `${author?.full_name}` : `${profile?.full_name}`} </h5>
-                            <p className="text-sm">{author?.bio ? `${author?.bio.slice(0, 35)}` : `${profile?.bio.slice(0, 35)}`}...</p>
+                            <p className="text-sm">{(author?.bio || profile?.bio || '').slice(0, 35)}</p>
                             <div className="text-sm mt-2 flex gap-2">
                                 <p>Followers: <span className="font-bold text-primary">0</span></p>
                                 |

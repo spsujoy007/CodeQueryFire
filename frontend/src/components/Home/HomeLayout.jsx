@@ -93,7 +93,7 @@ const HomeLayout = ({children}) => {
                             <Link href="/saved" aria-current={pathname === '/saved' ? 'page' : undefined}>Saved</Link>
                         </nav>
                         <div className="md:flex md:flex-row flex-col">
-                            <div className="hidden md:block md:w-[15%] p-1 h-[90vh] overflow-y-scroll top-20 scrollbar-custom sticky">
+                            <div className={`hidden md:block md:w-[15%] p-1 h-[90vh] overflow-y-scroll top-20 scrollbar-custom sticky ${pathname === '/articles' ? 'empty:hidden' : ''}`}>
                                 <HomeProfile></HomeProfile>
                             </div>
                             {
@@ -155,7 +155,7 @@ const HomeLayout = ({children}) => {
                                 }
                             </div>
                             :
-                            <div className='md:w-[70%] w-full min-h-[100vh]'>
+                            <div className={`w-full min-h-[100vh] ${pathname === '/articles' ? 'md:min-w-0 md:flex-1' : 'md:w-[70%]'}`}>
                                 {children}
                             </div>
                                 

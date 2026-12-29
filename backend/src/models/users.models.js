@@ -49,7 +49,7 @@ const userSchema = new Schema({
     password: {
         type: String,
         minlength: 6,
-        requiredPaths: [true, "Password must be in 6 charecters of upper"]
+        requiredPaths: [true, "Password must be in 6 charecters or upper"]
     },
     posts: [
         {

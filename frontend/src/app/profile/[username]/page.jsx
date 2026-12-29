@@ -1,6 +1,6 @@
 import ProfileComponent from '@/components/Profile/ProfileComponent';
 export function generateMetadata({ params }) {
-    const username = decodeURIComponent(params.username)
+    const username = params.username
     const title = `${username} | CodeQueryFire`
     const description = `View ${username}'s developer profile, posts, and coding activity on CodeQueryFire.`
 
@@ -23,10 +23,10 @@ export function generateMetadata({ params }) {
         },
     }
 }
-const page = () => {
+const page = ({ params }) => {
     return (
         <div className="h-full w-full">
-            <ProfileComponent ></ProfileComponent>
+            <ProfileComponent username={params.username} />
         </div>
     );
 };

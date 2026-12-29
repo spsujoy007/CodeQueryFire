@@ -29,7 +29,6 @@ const LoginPageComponent = () => {
         const formData = new FormData(event.target);
         const formValues = Object.fromEntries(formData.entries());
         const { email, password } = formValues;
-        console.log(email, password)
         axios({
             method: 'POST',
             url: `${process.env.NEXT_PUBLIC_SERVER}/users/login`,
@@ -46,8 +45,8 @@ const LoginPageComponent = () => {
             setError(false)
             setLoading(false)
 
-            if (HistoryPath && typeof PostID === "undefined") {
-                router.push(`${encodeURI(HistoryPath)}`);
+            if (HistoryPath === '/profile' && !PostID) {
+                router.push('/profile');
               } else if (PostID) {
                 router.push(`${encodeURI(HistoryPath)}?id=${PostID}`);
               } else {
@@ -55,7 +54,6 @@ const LoginPageComponent = () => {
               }
         })
         .catch(err => {
-            console.error(err)
             setError(true)
             setRegisterd(false)
             // setserverMsg(err.response.data.split('Error: ')[1].split("<br>")[0])

@@ -1,6 +1,5 @@
 'use client'
 
-// import useAuthenticated from "@/Hooks/useAuthenticated";
 import Image from "next/image";
 import ContainMargin from "../shared/ContainMargin";
 import LoadingPage from "@/app/loading";
@@ -9,40 +8,22 @@ import Link from "next/link";
 import SingleCard from "../Home/HomePosts/SingleCard";
 import { FaCode, FaFacebook, FaGithub, FaHackerrank, FaInstagram, FaLinkedinIn, FaReddit, FaSnapchat, FaTelegram, FaWhatsapp, FaXTwitter, FaYoutube } from "react-icons/fa6";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { fetchProfile } from "./profile.mjs";
 import Modal from "../shared/Modal/Modal";
-import useModal from "../shared/Modal/useModal";
 import EditProfile from "../Editable_Components/Profile/EditProfile";
 import useAuthenticated from "@/Hooks/useAuthenticated";
 import UpdateAvatarModal from "../Editable_Components/Profile/UpdateAvatarModal";
-import { usePathname } from "next/navigation";
-import useGlobalFetch from "@/Hooks/useGlobalPostFetch";
 import useHandleModal from "@/Hooks/useHandleModal";
 const null_avatar = '/images/null_avatar.jpeg'
 
-const ProfileComponent = () => {
-    const path = usePathname()
-    const {user, loading, refetch} = useAuthenticated()
+const ProfileComponent = ({ username: routeUsername }) => {
+    const {user, loading, error, refetch} = useAuthenticated()
+    const username = routeUsername ?? user?.username
 
     useEffect(() => {
         window.scrollTo(0, 0)
     }, [])
     
-    const api = process.env.NEXT_PUBLIC_SERVER
-    // const [posts, setPosts] = useState([])
-
-    // useEffect(() => {
-    //     axios({
-    //         method: 'GET',
-    //         url: `${api}/post/myposts`,
-    //         withCredentials: true,
-    //     })
-    //     .then(res => {
-    //         setPosts(res?.data?.data?.posts)
-    //     })
-    // }, [api])
-
-    // const {modal, showModal, closeModal} = useModal()
     const [editProfileModal, setEditProfile] = useState(false)
     const [avatarModal, setAvatarModel] = useState(false)
 
@@ -57,28 +38,42 @@ const ProfileComponent = () => {
     }
 
 
-    const [profile, setProfile] = useState([])
-    const [pageLoading, setPageLoading] = useState(true)
-    const pathname = path.split("profile/")[1]
+    const [result, setResult] = useState(null)
+    const [revision, setRevision] = useState(0)
+    const fetchUserProfile = () => setRevision(value => value + 1)
 
-    
-    const fetchUserProfile = async () => {
-        // setPageLoading(true)
-        axios({
-            method: "GET",
-            url: `${api}/users/user_profile?username=${pathname}`
-        })
-        .then(res => {
-            if(res.data.data) {
-                setProfile(res.data.data)
-                setPageLoading(false)
-            }
-        })
-    }
     useEffect(() => {
-        fetchUserProfile()
-        useGlobalFetch.getState().setRefetchDatas?.(fetchUserProfile)
-    }, [pathname])
+        if (loading) return
+        const controller = new AbortController()
+        fetchProfile(username, controller.signal).then(response => {
+            if (!controller.signal.aborted) setResult({ ...response, username })
+        })
+        return () => controller.abort()
+    }, [username, loading, revision])
+
+    if (loading || !result || result.username !== username) {
+        return <section className="h-[80vh] m-auto"><LoadingPage /></section>
+    }
+
+    if (result.status === 401 && (!error || error.response?.status === 401)) {
+        return <p className="mt-20 text-center"><Link className="underline" href="/login?page=/profile">Log in</Link> to view your profile.</p>
+    }
+
+    if (result.status === 404) {
+        return <p className="mt-20 text-center">Profile not found. <Link className="underline" href="/">Back to home</Link></p>
+    }
+
+    if (!result.profile) {
+        return (
+            <div className="mt-20 text-center" role="alert">
+                <p>Could not load this profile.</p>
+                <button className="mt-3 underline" onClick={username ? fetchUserProfile : refetch}>Try again</button>
+            </div>
+        )
+    }
+
+    const { profile } = result
+    const avatar = profile.avatar?.url || null_avatar
 
     const handleEditProfileModal = () => {
         setOpenModalHook()
@@ -109,31 +104,21 @@ const ProfileComponent = () => {
         { platform: "github", label: "GitHub", icon: <FaGithub className={styleForIcon}/>, url: "https://github.com/" }
     ];
     
-    let filteredPlatformListAlreadyUsed = []
-    if(!loading){
-        filteredPlatformListAlreadyUsed = profile?.social_links?.filter((item) => platform_lists.some((p) => p.platform === item.platform))
-    }
-
     const match_link_by_platform = (platform_name) =>{
         return platform_lists.find((p) => p.platform === platform_name)
     }
+    const socialLinks = (profile.social_links ?? []).filter(item => match_link_by_platform(item?.platform))
     // linked social media formula ***************
 
-
-    if(pageLoading || loading){
-        return  <section className="h-[80vh] m-auto">
-                    <LoadingPage></LoadingPage>
-                </section>
-    }
 
     function ProfilePicture() {
         return <section className="z-20">
             <div className="h-[250px] w-[250px] rounded-full bg-gray-300">
                 {
                     profile?.username === user?.username ?
-                    <Image priority onClick={handleAvatarModal} className="  rounded-full object-cover h-full w-full cursor-pointer hover:brightness-90 duration-150 ring-2 ring-black border-4 border-white" width={250} height={250}  src={profile?.avatar ? profile.avatar?.url : null_avatar} alt={profile?.full_name}></Image>
+                    <Image priority onClick={handleAvatarModal} className="  rounded-full object-cover h-full w-full cursor-pointer hover:brightness-90 duration-150 ring-2 ring-black border-4 border-white" width={250} height={250} src={avatar} alt={profile.full_name || username} />
                     :
-                    <Image priority className="rounded-full object-cover h-full w-full ring-2 ring-primary border-4 border-white" width={250} height={250}  src={profile?.avatar ? profile.avatar?.url : null_avatar} alt={profile?.full_name}></Image>
+                    <Image priority className="rounded-full object-cover h-full w-full ring-2 ring-primary border-4 border-white" width={250} height={250} src={avatar} alt={profile.full_name || username} />
                 }
             </div>
         </section>
@@ -151,7 +136,7 @@ const ProfileComponent = () => {
                                     style={{
                                         backgroundImage: `
                                         linear-gradient(180deg, rgb(245, 245, 245, 0.30), rgb(245, 245, 245)),
-                                        url(${profile?.avatar ? profile.avatar?.url : null_avatar})
+                                        url(${avatar})
                                       `,
                                     backgroundSize: "cover",
                                     backgroundPosition: "center",
@@ -208,7 +193,7 @@ const ProfileComponent = () => {
                         */}
                         <ContainMargin box_width={'md'}>
                             {
-                                profile?.social_links?.length > 0 && 
+                                socialLinks.length > 0 &&
                                 <section className=" bg-white rounded-xl p-3 space-y-2 ">
                                     <p className="text-primary text-sm ml-2 rounded-full border-[1px] border-primary inline-block px-2">Social links</p>
                                     {/* <div className="w-full flex gap-2">
@@ -218,7 +203,7 @@ const ProfileComponent = () => {
                                         <div className="mt-1 gap-1 space-y-2 ml-2 flex-col inline-flex">
                                             {/* maping social links ================ */}
                                             {
-                                                profile?.social_links?.map(({platform, username}, i) => 
+                                                socialLinks.map(({platform, username}, i) =>
                                                     <Link href={`${match_link_by_platform(platform).url}${username}`} target="_blank" key={i} className="flex items-center gap-2 hover:underline cursor-pointer hover:text-primary">
                                                         {match_link_by_platform(platform).icon} <span className=" "> {username} </span>
                                                     </Link>

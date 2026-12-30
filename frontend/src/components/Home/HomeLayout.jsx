@@ -84,7 +84,7 @@ const HomeLayout = ({children}) => {
                 reverseOrder={false}
                 />
             {
-                showContent ? 
+                pathname.startsWith('/articles/') ? children : showContent ?
                 <>
                     <ContainMargin box_width={'md'}>
                         <nav aria-label="Post navigation" className="flex gap-4 px-4 py-2 md:hidden">

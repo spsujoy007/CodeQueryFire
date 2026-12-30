@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { articles } from './articles.mjs';
 import Image from 'next/image';
 import localFont from 'next/font/local';
@@ -26,10 +27,10 @@ export default function ArticlesPage() {
                 <p className="mt-1 text-[#514e4c]">Short coding tips with examples you can try.</p>
             </header>
             <div className="space-y-6">
-                {articles.map(({ topic, title, body, code, cover, pinned }) => (
+                {articles.map(({ slug, topic, title, body, code, cover, pinned }) => (
                     <article
                         id={topic.toLowerCase()}
-                        key={title}
+                        key={slug}
                         className={`group/card relative grid scroll-mt-20 gap-5 py-4 pl-5
                             sm:py-5 sm:pl-6 [@media(min-width:900px)]:grid-cols-2 xl:gap-8 xl:pl-8
                             ${topicStyles[topic] ?? '[--accent:100_116_139] [--ink:#334155]'}`}
@@ -44,7 +45,9 @@ export default function ArticlesPage() {
                                     </span>
                                 )}
                             </div>
-                            <h2 className="mt-3 text-2xl font-semibold leading-tight tracking-tight xl:text-3xl 2xl:text-[2rem]">{title}</h2>
+                            <h2 className="mt-3 text-2xl font-semibold leading-tight tracking-tight xl:text-3xl 2xl:text-[2rem]">
+                                <Link href={`/articles/${slug}`} className="hover:underline underline-offset-4">{title}</Link>
+                            </h2>
                             <p className="mt-3 leading-relaxed text-[#494644] 2xl:text-lg">{body}</p>
                             <footer className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6 text-sm">
                                 <div className="flex items-center gap-2.5">
@@ -68,7 +71,7 @@ export default function ArticlesPage() {
                                 </details>
                             </footer>
                         </div>
-                        <div className="relative order-first aspect-[2/1] w-full self-center overflow-hidden rounded-xl [@media(min-width:900px)]:order-last [@media(min-width:900px)]:aspect-[1.9/1] [@media(min-width:900px)]:min-h-[245px]">
+                        <Link href={`/articles/${slug}`} aria-label={`Read ${title}`} className="relative order-first aspect-[2/1] w-full self-center overflow-hidden rounded-xl [@media(min-width:900px)]:order-last [@media(min-width:900px)]:aspect-[1.9/1] [@media(min-width:900px)]:min-h-[245px]">
                             <Image
                                 src={cover}
                                 alt=""
@@ -77,7 +80,7 @@ export default function ArticlesPage() {
                                 sizes="(min-width: 1560px) 640px, (min-width: 900px) 45vw, 96vw"
                                 className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover/card:scale-105"
                             />
-                        </div>
+                        </Link>
                     </article>
                 ))}
             </div>

@@ -1,5 +1,6 @@
 export const articles = [
     {
+        slug: 'keep-zero-when-setting-a-default',
         topic: 'JavaScript',
         cover: '/images/article-volume.jpg',
         pinned: true,
@@ -8,6 +9,7 @@ export const articles = [
         code: 'const volume = settings.volume ?? 50;',
     },
     {
+        slug: 'stable-react-keys',
         topic: 'React',
         cover: '/images/article-keys.jpg',
         title: 'Give each list item a stable key',
@@ -15,6 +17,7 @@ export const articles = [
         code: 'posts.map(post => <Post key={post.id} post={post} />)',
     },
     {
+        slug: 'readable-paragraphs',
         topic: 'CSS',
         cover: '/images/article-reading.jpg',
         title: 'Make a paragraph easier to read',

@@ -21,8 +21,8 @@ function searchResults(query, { posts, users }) {
         })),
         ...articles.filter(({ title, topic, body }) =>
             `${title} ${topic} ${body}`.toLowerCase().includes(query.toLowerCase())
-        ).map(({ topic, title }) => ({
-            type: 'Article', icon: BookOpen, label: title, href: `/articles#${topic.toLowerCase()}`,
+        ).map(({ slug, title }) => ({
+            type: 'Article', icon: BookOpen, label: title, href: `/articles/${slug}`,
         })),
     ]
 }

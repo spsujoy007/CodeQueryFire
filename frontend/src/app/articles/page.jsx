@@ -1,7 +1,7 @@
 import { articles } from './articles.mjs';
 import Image from 'next/image';
 import localFont from 'next/font/local';
-import { CalendarDays, ChevronDown, CodeXml, Flame, Pin } from 'lucide-react';
+import { ChevronDown, CodeXml, Flame, Pin } from 'lucide-react';
 import DeveloperTip from './DeveloperTip';
 
 const geist = localFont({ src: '../fonts/GeistVF.woff', weight: '100 900' });
@@ -9,6 +9,12 @@ const geist = localFont({ src: '../fonts/GeistVF.woff', weight: '100 900' });
 export const metadata = {
     title: 'Articles | CodeQueryFire',
     description: 'Short programming articles with practical code examples from CodeQueryFire.',
+};
+
+const topicStyles = {
+    JavaScript: '[--accent:245_158_11] [--ink:#78350f]',
+    React: '[--accent:14_165_233] [--ink:#075985]',
+    CSS: '[--accent:139_92_246] [--ink:#5b21b6]',
 };
 
 export default function ArticlesPage() {
@@ -21,29 +27,38 @@ export default function ArticlesPage() {
             </header>
             <div className="space-y-6">
                 {articles.map(({ topic, title, body, code, cover, pinned }) => (
-                    <article id={topic.toLowerCase()} key={title} className="grid scroll-mt-20 gap-5 rounded-xl border border-[#cec8c3] bg-[#faf9f8] p-4 sm:p-5 [@media(min-width:900px)]:grid-cols-2 xl:gap-8 xl:p-6 2xl:p-8">
+                    <article
+                        id={topic.toLowerCase()}
+                        key={title}
+                        className={`group/card relative grid scroll-mt-20 gap-5 py-4 pl-5
+                            sm:py-5 sm:pl-6 [@media(min-width:900px)]:grid-cols-2 xl:gap-8 xl:pl-8
+                            ${topicStyles[topic] ?? '[--accent:100_116_139] [--ink:#334155]'}`}
+                    >
+                        <span aria-hidden="true" className="absolute inset-y-4 left-0 w-1.5 rounded-full bg-[rgb(var(--accent))] sm:inset-y-5" />
                         <div className="flex min-w-0 flex-col">
-                            <time dateTime="2026-12-28" className="flex items-center gap-2 text-sm font-semibold uppercase text-[#514e4c]">
-                                <CalendarDays size={18} aria-hidden="true" />
-                                Dec 28, 2026
-                            </time>
-                            <h2 className="mt-3 text-2xl font-semibold leading-tight tracking-tight xl:text-3xl 2xl:text-[2rem]">{title}</h2>
-                            <p className="mt-3 leading-relaxed text-[#494644] 2xl:text-lg">{body}</p>
-                            <p className="mb-6 mt-4 flex items-center gap-2.5 font-semibold">
-                                <span className="grid size-9 place-items-center rounded-full bg-[#211e1c] text-primary shadow-sm">
-                                    <Flame size={21} fill="currentColor" aria-hidden="true" />
-                                </span>
-                                CodeQueryFire
-                            </p>
-                            <footer className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-3 text-sm font-medium text-[#514e4c] sm:gap-x-4">
+                            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                                <span className="rounded-md bg-[rgb(var(--accent)/0.15)] px-2.5 py-1 text-[color:var(--ink)]">{topic}</span>
                                 {pinned && (
-                                    <span className="flex items-center gap-1.5">
-                                        <Pin size={17} aria-hidden="true" /> Pinned
+                                    <span className="flex items-center gap-1 text-[#a34408]">
+                                        <Pin size={14} aria-hidden="true" /> Pinned
                                     </span>
                                 )}
+                            </div>
+                            <h2 className="mt-3 text-2xl font-semibold leading-tight tracking-tight xl:text-3xl 2xl:text-[2rem]">{title}</h2>
+                            <p className="mt-3 leading-relaxed text-[#494644] 2xl:text-lg">{body}</p>
+                            <footer className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6 text-sm">
+                                <div className="flex items-center gap-2.5">
+                                    <span className="grid size-10 place-items-center rounded-full bg-[#211e1c] text-primary">
+                                        <Flame size={22} fill="currentColor" aria-hidden="true" />
+                                    </span>
+                                    <div>
+                                        <p className="font-semibold">CodeQueryFire</p>
+                                        <time dateTime="2026-12-28" className="text-xs text-[#655f5a]">Dec 28, 2026</time>
+                                    </div>
+                                </div>
                                 <details className="group min-w-0 open:order-last open:w-full">
-                                    <summary className="flex w-fit cursor-pointer items-center gap-1.5 rounded hover:text-black focus-visible:outline-blue-700">
-                                        <CodeXml size={18} aria-hidden="true" />
+                                    <summary className="flex w-fit cursor-pointer items-center gap-1.5 min-h-11 rounded-xl bg-[#292421] px-4 font-semibold text-white transition-colors hover:bg-[#49372a] focus-visible:outline-offset-4 focus-visible:outline-[#ac4500]">
+                                        <CodeXml className="text-primary" size={18} aria-hidden="true" />
                                         Code example
                                         <ChevronDown size={15} className="group-open:rotate-180" aria-hidden="true" />
                                     </summary>
@@ -51,7 +66,6 @@ export default function ArticlesPage() {
                                         <code className="!font-mono">{code}</code>
                                     </pre>
                                 </details>
-                                <span className="rounded-full border border-[#788fff] px-2.5 py-0.5 text-[#2643bf]">{topic}</span>
                             </footer>
                         </div>
                         <div className="relative order-first aspect-[2/1] w-full self-center overflow-hidden rounded-xl [@media(min-width:900px)]:order-last [@media(min-width:900px)]:aspect-[1.9/1] [@media(min-width:900px)]:min-h-[245px]">
@@ -61,7 +75,7 @@ export default function ArticlesPage() {
                                 fill
                                 priority={pinned}
                                 sizes="(min-width: 1560px) 640px, (min-width: 900px) 45vw, 96vw"
-                                className="object-cover"
+                                className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover/card:scale-105"
                             />
                         </div>
                     </article>

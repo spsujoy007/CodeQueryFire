@@ -27,7 +27,7 @@ const SingleCard = ({post, profile, index, refetch, setDataFetched}) => {
         author
     } = post;
 
-    const FormatedTime = moment(createdAt).local().startOf('hour').fromNow(); // format the time for UX
+    const FormatedTime = createdAt ? moment(createdAt).fromNow() : "";
 
     // const likeNumberChecker = (num)=>{
     //     if (num >= 1000000) {

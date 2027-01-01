@@ -48,7 +48,7 @@ const PostDetails = ({post}) => {
         createdAt
     } = post;
 
-    const FormatedTime = moment(createdAt).startOf('hour').fromNow();
+    const FormatedTime = createdAt ? moment(createdAt).fromNow() : "";
     const [viewImage, setViewImage] = useState(false)
     const [viewImageUrl, setViewImageUrl] = useState("")
 

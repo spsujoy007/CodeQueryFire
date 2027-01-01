@@ -9,7 +9,7 @@ import useHandleModal from '@/Hooks/useHandleModal';
 
 export default function EditProfile({modal, refetch: FetchProfileData}) {
   const router = useRouter()
-  const {user, loading, setLoading, refetch} = useAuthenticated()
+  const {user, loading} = useAuthenticated()
 
   const {setCloseModalHook} = useHandleModal()
 
@@ -44,7 +44,6 @@ export default function EditProfile({modal, refetch: FetchProfileData}) {
     e.preventDefault()
 
     const {name, value} = e.target;
-    e.target.setCustomValidity("First name can only contain letters and spaces");
     setFormData((data) => ({
       ...data,
       [name]: value
@@ -55,86 +54,69 @@ export default function EditProfile({modal, refetch: FetchProfileData}) {
   const [isActiveSocial, setIsActiveSocial] = useState(false)
   const [selectLink, setSelectLink] = useState(false)
   const [tempUsername, setTempUsername] = useState("")
-  const [storedSocialLinks, setStoredSocialLinks] = useState([]);
+  const [savedLinks, setSavedLinks] = useState(null);
+  const [savingLink, setSavingLink] = useState(false);
+  const socialLinks = savedLinks ?? user?.social_links ?? [];
 
   const handleTryToaddSocialLink = () => {
     setIsActiveSocial(true)
   }
 
   const handleAddSocialLink = async() => {
-    setLoading(true)
-    try{
-      const getSocialPlatform = document.getElementById("social_links").value;
-      const link_object = {platform: getSocialPlatform, username: tempUsername}
-      setStoredSocialLinks([...storedSocialLinks, link_object ])
-
-      if(!link_object){
-        return null
-      }
-      else{
-        await axios({
-          method: "POST",
-          url: `${process.env.NEXT_PUBLIC_SERVER}/users/add_social_link`,
-          data: link_object,
-          withCredentials: true
-        })
-        .then(result => {
-          refetch()
-          console.log(result)
-          setErrorMsg("")
-          FetchProfileData()
-          setLoading(false)
-
-        })
-        .catch(e => {
-          console.error("Something went wrong: ", e?.response?.data?.message)
-          setErrorMsg(e?.response?.data?.message)
-          refetch()
-          setLoading(false)
-        })
-      }
+    if (savingLink) return;
+    const platform = document.getElementById("social_links").value;
+    const username = tempUsername.trim();
+    if (!platform || !username) {
+      setErrorMsg("Select a platform and enter a username.");
+      return;
     }
-    finally {
-        setIsActiveSocial(false)
-        setSelectLink(false)
+    setSavingLink(true);
+    try {
+      const result = await axios.post(
+        '/users/add_social_link',
+        {platform, username},
+        {baseURL: process.env.NEXT_PUBLIC_SERVER, withCredentials: true}
+      );
+      setSavedLinks(result.data.data.updatedProfile.social_links);
+      setIsActiveSocial(false);
+      setSelectLink(false);
+      setTempUsername("");
+      setErrorMsg("");
+      FetchProfileData();
+    } catch (error) {
+      setErrorMsg(error.response?.data?.message ?? "Could not add social link.");
+    } finally {
+      setSavingLink(false);
     }
   }
 
   const handleRemoveSocialLink = async (platform) => {
-    console.log("Platform: ", platform)
-    if(platform){
-      await axios({
-        method: "DELETE",
-        url: `${process.env.NEXT_PUBLIC_SERVER}/users/remove_social_link`,
-        data: {platform: platform},
+    if (savingLink) return;
+    setSavingLink(true);
+    try {
+      const result = await axios.delete('/users/remove_social_link', {
+        baseURL: process.env.NEXT_PUBLIC_SERVER,
+        data: {platform},
         withCredentials: true
-      })
-      .then(result => {
-        console.log(result)
-        setErrorMsg("")
-        refetch()
-      })
-      .catch(e => {
-        console.error("Error when removing", e)
-        refetch()
-      })
+      });
+      setSavedLinks(result.data.data.updatedProfile.social_links);
+      setErrorMsg("");
+      FetchProfileData();
+    } catch (error) {
+      setErrorMsg(error.response?.data?.message ?? "Could not remove social link.");
+    } finally {
+      setSavingLink(false);
     }
   }
-  
-
   const [saveLoading, setSaveLoading] = useState(false)
+  const hasProfileChanges = dataBeforeSaved !== null &&
+    Object.keys(formData).some(field => formData[field] !== dataBeforeSaved[field]);
+
   const handleSaveProfile = async (e) => {
     e.preventDefault()
-    // setFormData( (data) => ({...data, social_accounts: storedSocialLinks}))
-    setSaveLoading(true)
+    if (!hasProfileChanges || saveLoading) return;
+    setSaveLoading(true);
 
-    // validation for no change data 
-    if( JSON.stringify(formData) === JSON.stringify(dataBeforeSaved) ){
-      setErrorMsg("No changes made to the form")
-      setSaveLoading(false)
-      return
-    }
-    
     await axios({
       method: "POST",
       url: `${process.env.NEXT_PUBLIC_SERVER}/users/edit_profile`,
@@ -172,19 +154,9 @@ export default function EditProfile({modal, refetch: FetchProfileData}) {
     { platform: "github", label: "GitHub", icon: <FaGithub/> }
   ];
 
-  // TODO: working in this line
-  let filteredPlatformListOptions = []
-  if(!loading){
-    filteredPlatformListOptions = platform_lists.filter((item) => !user?.social_links.some((p) => p.platform === item.platform))
-  }
-  
-  let filteredPlatformListAlreadyUsed = []
-  
-  if(!loading){
-    filteredPlatformListAlreadyUsed = platform_lists.filter((item) => user?.social_links.some((p) => p.platform === item.platform))
-  }
-  
-
+  const usedPlatforms = new Set(socialLinks.map(link => link.platform));
+  const filteredPlatformListOptions = platform_lists.filter(item => !usedPlatforms.has(item.platform));
+  const filteredPlatformListAlreadyUsed = platform_lists.filter(item => usedPlatforms.has(item.platform));
   // designs 
   const label_design = `text-sm ml-2 mt-4 text-primary`
   return (
@@ -206,7 +178,7 @@ export default function EditProfile({modal, refetch: FetchProfileData}) {
           </div>
         </div>
         :
-        <form id='editprofileform' className='w-full'>
+        <form id='editprofileform' onSubmit={handleSaveProfile} className='w-full'>
           {/* user name inputs  */}
           <div className='flex gap-2 w-full'>
               <div className='md:w-[50%]'>
@@ -215,7 +187,7 @@ export default function EditProfile({modal, refetch: FetchProfileData}) {
                     onChange={handleOnChange}
                     id='first_name' 
                     name='first_name'
-                    defaultValue={user?.first_name}
+                    value={formData.first_name}
                     className='border-[1px] border-gray-200 focus:border-primary rounded-md w-full py-2 px-3 outline-none placeholder:text-sm' placeholder='type your first name...' 
                     type="text" />
               </div>
@@ -225,7 +197,7 @@ export default function EditProfile({modal, refetch: FetchProfileData}) {
                     onChange={handleOnChange}
                     id='last_name' 
                     name='last_name' 
-                    defaultValue={user?.last_name} 
+                    value={formData.last_name} 
                     className='border-[1px] border-gray-200 rounded-md w-full py-2 px-3 outline-none placeholder:text-sm focus:border-primary' placeholder='type your last name...' 
                     type="text" />
               </div>
@@ -237,7 +209,7 @@ export default function EditProfile({modal, refetch: FetchProfileData}) {
               onChange={handleOnChange}
               id="bio"
               name="bio" 
-              defaultValue={user?.bio && user.bio} 
+              value={formData.bio} 
               className=' border-[1px] border-gray-200 rounded-md w-full max-h-[100px] min-h-[100px] p-2 outline-none placeholder:text-sm focus:border-primary' 
               placeholder='something about your self...' 
             ></textarea>
@@ -262,7 +234,10 @@ export default function EditProfile({modal, refetch: FetchProfileData}) {
                     name='social_username'
                     onKeyDown={(e) => {
                       setErrorMsg("")
-                      if(e.key === "Enter" && e.target.value.length > 0) handleAddSocialLink()
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddSocialLink();
+                      }
                     }}
                     onChange={(e) => {
                       e.target.value.length > 0 ? setSelectLink(true) : setSelectLink(false)
@@ -272,7 +247,7 @@ export default function EditProfile({modal, refetch: FetchProfileData}) {
                     type="text" />
 
                   {
-                    selectLink && <button onClick={handleAddSocialLink} type='button' className={`px-4 text-white bg-primary py-[13px] rounded-md`}><FaCheck /></button>
+                    selectLink && <button disabled={savingLink} onClick={handleAddSocialLink} type='button' className={`px-4 text-white bg-primary py-[13px] rounded-md`}><FaCheck /></button>
                   }
               </div>
             }
@@ -282,7 +257,7 @@ export default function EditProfile({modal, refetch: FetchProfileData}) {
               {
                 filteredPlatformListAlreadyUsed?.map(({platform, username, icon}, i) => 
                   <div key={i} className='bg-gray-100 px-2 py-2 rounded-lg border-[1px] border-gray-300 overflow-hidden group flex justify-center items-center duration-300'>
-                    <button onClick={()=> handleRemoveSocialLink(platform)} className='group-hover:block hidden group-hover:duration-300 text-black text-xl' type='button'> <AiOutlineCloseCircle /> </button>
+                    <button disabled={savingLink} onClick={()=> handleRemoveSocialLink(platform)} className='group-hover:block hidden group-hover:duration-300 text-black text-xl' type='button'> <AiOutlineCloseCircle /> </button>
                     <p className='group-hover:hidden group-hover:duration-300 text-sm capitalize flex gap-2 items-center' title={username}>{icon} {platform}</p>
                   </div>
                 )
@@ -293,14 +268,14 @@ export default function EditProfile({modal, refetch: FetchProfileData}) {
           {
             errorMsg && <p className='text-sm text-red-500 ml-2'>{errorMsg}</p>
           }
-          <div className='flex justify-end mt-2'>
+          {hasProfileChanges && <div className='flex justify-end mt-2'>
             {
               saveLoading ?
-              <button className='w-[150px] py-2 rounded-md bg-black hover:bg-gray-800 text-white animate-pulse duration-200'>Saving...</button>
+              <button type='submit' disabled className='w-[150px] py-2 rounded-md bg-black hover:bg-gray-800 text-white animate-pulse duration-200'>Saving...</button>
               :
-              <button onClick={handleSaveProfile} className='w-[150px] py-2 rounded-md bg-primary hover:bg-gray-800 text-white'>Save</button>
+              <button type='submit' className='w-[150px] py-2 rounded-md bg-primary hover:bg-gray-800 text-white'>Save</button>
             }
-          </div>
+          </div>}
         </form> 
       }
     </div>

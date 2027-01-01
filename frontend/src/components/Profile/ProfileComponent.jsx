@@ -16,6 +16,67 @@ import UpdateAvatarModal from "../Editable_Components/Profile/UpdateAvatarModal"
 import useHandleModal from "@/Hooks/useHandleModal";
 const null_avatar = '/images/null_avatar.jpeg'
 
+const demoBlogs = [
+    {
+        topic: "React",
+        title: "When a Save button should appear",
+        body: "A form can change and then change back. Instead of setting a flag on the first keystroke, compare each field with its saved value. If someone types a new bio and then undoes the edit, the Save button disappears automatically.",
+    },
+    {
+        topic: "JavaScript",
+        title: "Why a new post looked an hour old",
+        body: "Imagine posting at 10:58 and checking the feed at 11:01. Rounding the timestamp down to 10:00 makes a three-minute-old post look an hour old. Use the original timestamp to calculate elapsed time, then round only the number you display.",
+    },
+    {
+        topic: "Web APIs",
+        title: "Zero and unavailable mean different things",
+        body: "A developer with no public repositories has a count of zero. A failed GitHub request tells you nothing about that count. Show a loading message while the request runs, keep zero when the API returns it, and show an unavailable message if the request fails.",
+    },
+]
+
+function GitHubStats({ username }) {
+    const [stats, setStats] = useState(null)
+    useEffect(() => {
+        const controller = new AbortController()
+        async function loadCount() {
+            try {
+                const response = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, { signal: controller.signal })
+                if (!response.ok) throw new Error("GitHub profile unavailable")
+                const { public_repos, followers } = await response.json()
+                if (!Number.isInteger(public_repos)) throw new Error("Repository count unavailable")
+                if (!controller.signal.aborted) setStats({ repos: public_repos, followers })
+            } catch {
+                if (!controller.signal.aborted) setStats({ repos: null })
+            }
+        }
+        loadCount()
+        return () => controller.abort()
+    }, [username])
+
+    if (stats?.repos == null) {
+        return <p role="status" className="py-4 text-center text-sm text-gray-800 sm:col-span-2">
+            {stats ? "GitHub stats unavailable" : "Loading GitHub stats…"}
+        </p>
+    }
+
+    const metrics = [
+        { tab: "repositories", label: "Public repositories", value: stats.repos },
+        { tab: "followers", label: "GitHub followers", value: stats.followers },
+    ]
+    return metrics.map(({ tab, label, value }) => Number.isInteger(value) && (
+        <a key={tab} href={`https://github.com/${encodeURIComponent(username)}?tab=${tab}`}
+            target="_blank" rel="noopener noreferrer"
+            className="group flex flex-col items-center gap-2 py-3 text-center text-black focus-visible:outline-primary">
+            <strong className="text-primary text-4xl font-bold tracking-tight tabular-nums sm:text-5xl lg:text-6xl">
+                {value.toLocaleString()}
+            </strong>
+            <span className="flex items-center gap-2 text-sm text-gray-800 group-hover:underline">
+                <FaGithub className="shrink-0 text-base" aria-hidden="true" />{label}
+            </span>
+        </a>
+    ))
+}
+
 const ProfileComponent = ({ username: routeUsername }) => {
     const {user, loading, error, refetch} = useAuthenticated()
     const username = routeUsername ?? user?.username
@@ -108,6 +169,7 @@ const ProfileComponent = ({ username: routeUsername }) => {
         return platform_lists.find((p) => p.platform === platform_name)
     }
     const socialLinks = (profile.social_links ?? []).filter(item => match_link_by_platform(item?.platform))
+    const githubUsername = socialLinks.find(link => link.platform === "github")?.username?.trim()
     // linked social media formula ***************
 
 
@@ -194,22 +256,20 @@ const ProfileComponent = ({ username: routeUsername }) => {
                         <ContainMargin box_width={'md'}>
                             {
                                 socialLinks.length > 0 &&
-                                <section className=" bg-white rounded-xl p-3 space-y-2 ">
-                                    <p className="text-primary text-sm ml-2 rounded-full border-[1px] border-primary inline-block px-2">Social links</p>
-                                    {/* <div className="w-full flex gap-2">
-                                        <span className="flex items-center gap-2"> <TiHome className="text-xl text-gray-800" /> Lives in:</span><button className="hover:underline text-black font-bold">Dhaka city</button>
-                                    </div> */}
-                                    <div> {/* for separate the div */}
-                                        <div className="mt-1 gap-1 space-y-2 ml-2 flex-col inline-flex">
+                                <section className="bg-white p-5 text-black">
+                                    <div className={githubUsername ? "grid grid-cols-2 items-center gap-4 sm:grid-cols-3" : undefined}>
+                                        <div className="col-span-2 flex min-w-0 flex-col items-start gap-3 sm:col-span-1">
+                                            <h2 className="text-sm font-semibold">Social links</h2>
                                             {/* maping social links ================ */}
                                             {
                                                 socialLinks.map(({platform, username}, i) =>
-                                                    <Link href={`${match_link_by_platform(platform).url}${username}`} target="_blank" key={i} className="flex items-center gap-2 hover:underline cursor-pointer hover:text-primary">
-                                                        {match_link_by_platform(platform).icon} <span className=" "> {username} </span>
+                                                    <Link href={`${match_link_by_platform(platform).url}${username}`} target="_blank" key={i} className="flex max-w-full items-center gap-2 hover:underline cursor-pointer hover:text-primary">
+                                                        {match_link_by_platform(platform).icon} <span className="truncate">{username}</span>
                                                     </Link>
                                                 )
                                             }
                                         </div>
+                                        {githubUsername && <GitHubStats key={githubUsername} username={githubUsername} />}
                                     </div>
                                 </section>
                             }
@@ -222,8 +282,8 @@ const ProfileComponent = ({ username: routeUsername }) => {
 
                         {/* post and blogs section  */}
                         <ContainMargin box_width={'md'}>
-                            <section className="mt-10 flex gap-1">
-                                <div className="w-[70%] bg-white min-h-[40%] rounded-b-xl ">
+                            <section className="mt-10 grid gap-2 md:grid-cols-[7fr_3fr]">
+                                <div className="min-w-0 bg-white rounded-b-xl">
                                 <div className="w-full bg-black text-white font-bold py-1 pl-5 rounded-t-xl" ><p>Posts: </p></div>
                                 {
                                     profile?.posts?.length > 0 ?
@@ -245,10 +305,25 @@ const ProfileComponent = ({ username: routeUsername }) => {
                                     </div>
                                 }
                                 </div>
-                                <div className="w-[30%] bg-white min-h-[40%] rounded-b-xl overflow-hidden">
-                                    <div className="w-full bg-black text-white font-bold py-1 pl-5 rounded-t-xl "><p>Blogs: </p></div>
-                                        <p className="p-2 mt-5 text-sm text-center">No blogs yet....</p>
-                                </div>
+                                <aside className="min-w-0 self-start bg-white">
+                                    <h2 className="flex items-center justify-between rounded-t-xl bg-black px-5 py-1 font-bold text-white">
+                                        Blogs <span className="text-xs text-primary">Demo</span>
+                                    </h2>
+                                    <div className="divide-y divide-gray-200 px-5">
+                                        {demoBlogs.map(({ topic, title, body }) => (
+                                            <details key={title} className="group py-4">
+                                                <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                                                    <span>
+                                                        <span className="block text-xs text-gray-700">{topic}</span>
+                                                        <span className="mt-1 block text-sm font-semibold leading-5 group-hover:underline">{title}</span>
+                                                    </span>
+                                                    <span aria-hidden="true" className="text-xl text-primary group-open:rotate-45">+</span>
+                                                </summary>
+                                                <p className="mt-3 text-sm leading-6 text-gray-800">{body}</p>
+                                            </details>
+                                        ))}
+                                    </div>
+                                </aside>
                             </section>
                         </ContainMargin>
 
